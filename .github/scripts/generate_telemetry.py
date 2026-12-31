@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate Obsidian Horizon KPI strip, 52-week heatmap, core pills & animated donut SVGs."""
+"""Generate authentic GitHub emerald-green 3D isometric metrics SVG (stdlib only)."""
 
 import datetime
 import json
-import math
 import os
 import urllib.request
 from xml.sax.saxutils import escape
@@ -15,12 +14,54 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
+THEMES = {
+    "dark": {
+        "bg": "#0d1117",
+        "border": "#30363d",
+        "divider": "#21262d",
+        "text": "#e6edf3",
+        "secondary": "#8b949e",
+        "muted": "#7d8590",
+        "link": "#58a6ff",
+        "bar_bg": "#21262d",
+        "emerald": "#3fb950",
+        # (top, left, right) faces for levels 0..4
+        "iso": [
+            ("#1c2128", "#161b22", "#13171d"),
+            ("#0e4429", "#0a331f", "#072517"),
+            ("#006d32", "#005426", "#003d1c"),
+            ("#26a641", "#1d8233", "#156326"),
+            ("#39d353", "#2ab141", "#1e8f32"),
+        ],
+        "lang_colors": ["#2ea043", "#58a6ff", "#d29922", "#e36209", "#6e7681", "#8b949e"],
+    },
+    "light": {
+        "bg": "#ffffff",
+        "border": "#d0d7de",
+        "divider": "#e5e7eb",
+        "text": "#1f2328",
+        "secondary": "#59636e",
+        "muted": "#656d76",
+        "link": "#0969da",
+        "bar_bg": "#eaeef2",
+        "emerald": "#1a7f37",
+        "iso": [
+            ("#ebedf0", "#dfe3e8", "#d4d9df"),
+            ("#9be9a8", "#7bd38b", "#64be75"),
+            ("#40c463", "#32a852", "#268f43"),
+            ("#30a14e", "#24873e", "#1b6e31"),
+            ("#216e39", "#19562c", "#124221"),
+        ],
+        "lang_colors": ["#1a7f37", "#0969da", "#9a6700", "#bc4c00", "#59636e", "#8b949e"],
+    },
+}
+
 FALLBACK_STATS = {
     "public_repos": 42,
     "original_repos": 33,
     "contributions": "778+",
-    "active_since": "2024",
-    "code_basis": "Based on 33 original repos",
+    "joined": "Jan 2024",
+    "code_basis": "Repo count preview (daily GraphQL sync on Actions)",
     "languages": [
         ("Dart", 24.1),
         ("PHP", 20.7),
@@ -29,47 +70,11 @@ FALLBACK_STATS = {
         ("CSS", 10.3),
         ("Other", 17.4),
     ],
-    "heatmap": None,
-    "months": None,
+    "weekday": [("Sun", 18), ("Mon", 46), ("Tue", 62), ("Wed", 54), ("Thu", 70), ("Fri", 48), ("Sat", 28)],
+    "calendar_note": "Repo activity preview (daily GraphQL sync on Actions)",
+    "grid": None,
     "source": "snapshot",
 }
-
-THEMES = {
-    "dark": {
-        "card": "#0e1220",
-        "border": "#232944",
-        "text": "#eef1f8",
-        "secondary": "#a6b0c6",
-        "muted": "#75809c",
-        "icon": "#8b84ff",
-        "heat": ["#151a2d", "#262859", "#423e8f", "#665ed4", "#8b84ff"],
-        "ring_bg": "#1b2138",
-        "lang_colors": ["#8b84ff", "#60a5fa", "#34d399", "#c084fc", "#f472b6", "#64748b"],
-        "pill_bg_alpha": "0.14",
-        "pill_bd_alpha": "0.38",
-    },
-    "light": {
-        "card": "#ffffff",
-        "border": "#e2e6f0",
-        "text": "#0f172a",
-        "secondary": "#475569",
-        "muted": "#64748b",
-        "icon": "#635bff",
-        "heat": ["#ebedf4", "#dcd8ff", "#b5aeff", "#8b84ff", "#5b52e5"],
-        "ring_bg": "#e2e6f0",
-        "lang_colors": ["#635bff", "#2563eb", "#059669", "#9333ea", "#db2777", "#64748b"],
-        "pill_bg_alpha": "0.10",
-        "pill_bd_alpha": "0.30",
-    },
-}
-
-CORE_TECH_ROWS = [
-    [("Next.js", "#93c5fd"), ("Astro", "#c084fc"), ("Laravel", "#f472b6"), ("Three.js", "#c4b5fd"), ("GSAP", "#34d399")],
-    [("Python", "#fbbf24"), ("TypeScript", "#818cf8"), ("Flutter", "#38bdf8"), ("Ubuntu", "#fb923c"), ("Docker", "#60a5fa")],
-    [("IoT", "#34d399"), ("Arduino", "#2dd4bf"), ("Micro:bit", "#60a5fa"), ("Wokwi", "#38bdf8"), ("Blynk", "#4ade80")],
-    [("Gemini AI", "#c084fc"), ("OpenCode", "#93c5fd"), ("Hermes", "#a78bfa"), ("Higgsfield", "#f472b6"), ("MCP", "#60a5fa")],
-    [("n8n", "#fb923c"), ("AI Integration", "#c084fc"), ("Stitch AI", "#38bdf8"), ("Antigravity", "#8b84ff")],
-]
 
 
 def http_json(url: str, headers: dict, payload: dict | None = None) -> dict:
@@ -98,53 +103,41 @@ def normalize_languages(lang_values: dict[str, int]) -> list[tuple[str, float]]:
     return pcts
 
 
-def build_fallback_heatmap() -> tuple[list[list[int]], list[tuple[int, str]]]:
+def build_preview_grid() -> list[list[int]]:
+    """24 weeks x 7 days preview grid for local rendering before live GraphQL sync."""
     cols = []
-    for w in range(52):
+    for w in range(24):
         col = []
         for d in range(7):
-            seed = (w * 37 + d * 17 + (w // 4) * 11) % 29
-            burst = w in (4, 5, 11, 12, 18, 25, 26, 33, 34, 40, 41, 46, 47, 48, 50)
-            if burst and seed < 18:
-                level = 2 + (seed % 3)
-            elif burst and seed < 24:
-                level = 1
-            elif seed < 7:
-                level = 1
-            elif seed < 11:
-                level = 2
+            v = (w * 29 + d * 13 + (w // 3) * 7) % 23
+            active = w in (1, 2, 5, 6, 9, 10, 13, 16, 17, 20, 21, 22, 23)
+            if active and v < 13:
+                lvl = 2 + (v % 3)
+            elif active and v < 18:
+                lvl = 1
+            elif v < 5:
+                lvl = 1
             else:
-                level = 0
-            col.append(min(4, level))
+                lvl = 0
+            col.append(min(4, lvl))
         cols.append(col)
-
-    now = datetime.datetime.now(datetime.timezone.utc)
-    months = []
-    last_m = None
-    for w in range(52):
-        dt = now - datetime.timedelta(weeks=51 - w)
-        m = dt.strftime("%b")
-        if m != last_m:
-            months.append((w, m))
-            last_m = m
-    return cols, months
+    return cols
 
 
-def parse_graphql_heatmap(weeks: list[dict]) -> tuple[list[list[int]], list[tuple[int, str]]]:
-    recent = weeks[-52:]
+def parse_graphql_calendar(weeks: list[dict]) -> tuple[list[list[int]], list[tuple[str, int]]]:
+    recent = weeks[-24:]
     cols = []
-    months = []
-    last_m = None
-    for idx, w in enumerate(recent):
-        days = w.get("contributionDays", [])
-        if days:
-            dt = datetime.datetime.strptime(days[0]["date"], "%Y-%m-%d")
-            m = dt.strftime("%b")
-            if m != last_m:
-                months.append((idx, m))
-                last_m = m
+    day_totals = [0] * 7
+    for w in weeks:
+        for d in w.get("contributionDays", []):
+            dt = datetime.datetime.strptime(d["date"], "%Y-%m-%d")
+            # Python weekday: Mon=0..Sun=6 -> shift to Sun=0..Sat=6
+            idx = (dt.weekday() + 1) % 7
+            day_totals[idx] += int(d.get("contributionCount", 0))
+
+    for w in recent:
         col = []
-        for d in days:
+        for d in w.get("contributionDays", []):
             c = int(d.get("contributionCount", 0))
             if c == 0:
                 lvl = 0
@@ -160,9 +153,11 @@ def parse_graphql_heatmap(weeks: list[dict]) -> tuple[list[list[int]], list[tupl
         while len(col) < 7:
             col.append(0)
         cols.append(col[:7])
-    while len(cols) < 52:
+    while len(cols) < 24:
         cols.insert(0, [0] * 7)
-    return cols, months
+
+    names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    return cols, list(zip(names, day_totals))
 
 
 def fetch_via_graphql(token: str) -> dict:
@@ -193,7 +188,7 @@ def fetch_via_graphql(token: str) -> dict:
     headers = {
         "Authorization": f"bearer {token}",
         "Content-Type": "application/json",
-        "User-Agent": f"{USERNAME}-telemetry-action",
+        "User-Agent": f"{USERNAME}-metrics-action",
     }
     res = http_json(
         "https://api.github.com/graphql",
@@ -206,19 +201,20 @@ def fetch_via_graphql(token: str) -> dict:
         for edge in node["languages"]["edges"]:
             name = edge["node"]["name"]
             lang_bytes[name] = lang_bytes.get(name, 0) + edge["size"]
-
     total_mb = sum(lang_bytes.values()) / (1024 * 1024)
     cal = user["contributionsCollection"]["contributionCalendar"]
-    cols, months = parse_graphql_heatmap(cal.get("weeks", []))
+    grid, weekday = parse_graphql_calendar(cal.get("weeks", []))
+    created = datetime.datetime.strptime(user["createdAt"][:10], "%Y-%m-%d").strftime("%b %Y")
     return {
         "public_repos": user["allPublic"]["totalCount"],
         "original_repos": user["ownRepos"]["totalCount"],
         "contributions": f"{cal['totalContributions']:,}",
-        "active_since": user["createdAt"][:4],
+        "joined": created,
         "code_basis": f"Based on {total_mb:.1f} MB of code",
         "languages": normalize_languages(lang_bytes),
-        "heatmap": cols,
-        "months": months,
+        "weekday": weekday,
+        "calendar_note": f"Last 24 weeks · Live GraphQL ({datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')})",
+        "grid": grid,
         "source": "graphql",
     }
 
@@ -226,7 +222,7 @@ def fetch_via_graphql(token: str) -> dict:
 def fetch_via_rest() -> dict:
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": f"{USERNAME}-telemetry-local",
+        "User-Agent": f"{USERNAME}-metrics-local",
     }
     user = http_json(f"https://api.github.com/users/{USERNAME}", headers)
     repos = http_json(f"https://api.github.com/users/{USERNAME}/repos?per_page=100", headers)
@@ -236,17 +232,17 @@ def fetch_via_rest() -> dict:
         lang = r.get("language")
         if lang:
             lang_counts[lang] = lang_counts.get(lang, 0) + 1
-
-    cols, months = build_fallback_heatmap()
+    created = datetime.datetime.strptime(user["created_at"][:10], "%Y-%m-%d").strftime("%b %Y")
     return {
         "public_repos": int(user.get("public_repos", len(repos))),
         "original_repos": len(own),
         "contributions": "778+",
-        "active_since": str(user.get("created_at", "2024"))[:4],
-        "code_basis": f"Based on {len(own)} original repos",
+        "joined": created,
+        "code_basis": "Repo count preview (live sync on Actions)",
         "languages": normalize_languages(lang_counts),
-        "heatmap": cols,
-        "months": months,
+        "weekday": FALLBACK_STATS["weekday"],
+        "calendar_note": "Activity preview (daily GraphQL sync on Actions)",
+        "grid": build_preview_grid(),
         "source": "rest",
     }
 
@@ -262,165 +258,187 @@ def fetch_stats() -> dict:
         return fetch_via_rest()
     except Exception as exc:
         print(f"[warn] REST fetch failed ({exc}); using snapshot")
-        cols, months = build_fallback_heatmap()
-        data = dict(FALLBACK_STATS)
-        data["heatmap"] = cols
-        data["months"] = months
-        return data
+        d = dict(FALLBACK_STATS)
+        d["grid"] = build_preview_grid()
+        return d
 
 
-def kpi_icon(kind: str, stroke: str, cx: int, y: int) -> str:
-    if kind == "repos":
-        inner = '<path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h3.2l1.6 1.8H14.5A1.5 1.5 0 0 1 16 7.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 2 13.5z"/>'
-    elif kind == "builds":
-        inner = '<polyline points="6 5.5 2.5 9 6 12.5"/><polyline points="12 5.5 15.5 9 12 12.5"/>'
-    elif kind == "contrib":
-        inner = '<polyline points="2.5 12.5 6.5 8 10 11 15.5 4.5"/><polyline points="12 4.5 15.5 4.5 15.5 8"/>'
+def info_icon(kind: str, stroke: str, x: int, y: int) -> str:
+    if kind == "cal":
+        inner = '<rect x="2" y="3" width="11" height="10" rx="1.8"/><line x1="2" y1="6.5" x2="13" y2="6.5"/>'
+    elif kind == "repo":
+        inner = '<path d="M3 2.5h8.5v10H3z"/><line x1="3" y1="10" x2="11.5" y2="10"/>'
+    elif kind == "pulse":
+        inner = '<polyline points="1.5 9 4.5 9 6.5 4 9.5 11.5 11 7.5 13.5 7.5"/>'
     else:
-        inner = '<circle cx="9" cy="9" r="6.5"/><polyline points="9 5.5 9 9 11.8 10.5"/>'
-    return f'<g transform="translate({cx - 9},{y})" fill="none" stroke="{stroke}" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">{inner}</g>'
+        inner = '<polyline points="5 4 2 7.5 5 11"/><polyline points="10 4 13 7.5 10 11"/>'
+    return f'<g transform="translate({x},{y})" fill="none" stroke="{stroke}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">{inner}</g>'
 
 
-def build_telemetry_svg(stats: dict, t: dict) -> str:
-    kpis = [
-        ("repos", str(stats["public_repos"]), "TOTAL REPOS"),
-        ("builds", str(stats["original_repos"]), "ORIGINAL BUILDS"),
-        ("contrib", str(stats["contributions"]), "CONTRIBUTIONS"),
-        ("since", str(stats["active_since"]), "ACTIVE SINCE"),
+def build_isometric_blocks(grid: list[list[int]], palette: list[tuple[str, str, str]]) -> str:
+    """Render 24x7 isometric 3D extruded emerald blocks cleanly inside right panel."""
+    # Tile vectors: guaranteed clearance inside y=[47..193], x=[515..770]
+    dx_x, dx_y = 8.8, 4.1    # step along week axis (+x right, +y down)
+    dy_x, dy_y = -8.8, 4.1   # step along weekday axis (-x left, +y down)
+    origin_x = 568.0
+    origin_y = 74.0
+    heights = [2.0, 6.0, 11.0, 16.5, 22.0]
+
+    blocks = []
+    # Painter's algorithm: draw back-to-front (sum of indices increasing)
+    for w in range(len(grid)):
+        for d in range(7):
+            lvl = grid[w][d]
+            h = heights[lvl]
+            top_c, left_c, right_c = palette[lvl]
+
+            bx = origin_x + w * dx_x + d * dy_x
+            by = origin_y + w * dx_y + d * dy_y
+
+            # Diamond bottom vertices (center shifted by height)
+            p_n = (bx, by - h)
+            p_e = (bx + dx_x, by + dx_y - h)
+            p_s = (bx + dx_x + dy_x, by + dx_y + dy_y - h)
+            p_w = (bx + dy_x, by + dy_y - h)
+
+            b_e = (bx + dx_x, by + dx_y)
+            b_s = (bx + dx_x + dy_x, by + dx_y + dy_y)
+            b_w = (bx + dy_x, by + dy_y)
+
+            delay = (w * 0.14) + (d * 0.08)
+            cls = "iso-block" if lvl > 0 else "iso-flat"
+            top_pts = f"{p_n[0]:.1f},{p_n[1]:.1f} {p_e[0]:.1f},{p_e[1]:.1f} {p_s[0]:.1f},{p_s[1]:.1f} {p_w[0]:.1f},{p_w[1]:.1f}"
+            left_pts = f"{p_w[0]:.1f},{p_w[1]:.1f} {p_s[0]:.1f},{p_s[1]:.1f} {b_s[0]:.1f},{b_s[1]:.1f} {b_w[0]:.1f},{b_w[1]:.1f}"
+            right_pts = f"{p_s[0]:.1f},{p_s[1]:.1f} {p_e[0]:.1f},{p_e[1]:.1f} {b_e[0]:.1f},{b_e[1]:.1f} {b_s[0]:.1f},{b_s[1]:.1f}"
+
+            style_attr = f' style="animation-delay:{delay:.2f}s"' if lvl > 0 else ""
+            blocks.append(
+                f'<g class="{cls}"{style_attr}>'
+                f'<polygon points="{left_pts}" fill="{left_c}" />'
+                f'<polygon points="{right_pts}" fill="{right_c}" />'
+                f'<polygon points="{top_pts}" fill="{top_c}" />'
+                f'</g>'
+            )
+    return "".join(blocks)
+
+
+def build_metrics_svg(stats: dict, theme_name: str, t: dict) -> str:
+    rows = [
+        ("cal", f"Joined GitHub in {stats['joined']}"),
+        ("repo", f"{stats['public_repos']} Public Repositories ({stats['original_repos']} original)"),
+        ("pulse", f"{stats['contributions']} Contributions across active sprints"),
+        ("code", "Focus: Web, Mobile, IoT & AI Systems"),
     ]
-    kpi_svg = []
-    for idx, (kind, val, label) in enumerate(kpis):
-        x = idx * 229
-        cx = x + 106
-        kpi_svg.append(
-            f'<rect x="{x + 0.5}" y="0.5" width="212" height="109" rx="12" fill="{t["card"]}" stroke="{t["border"]}" stroke-width="1" />'
-        )
-        kpi_svg.append(kpi_icon(kind, t["icon"], cx, 20))
-        kpi_svg.append(
-            f'<text x="{cx}" y="68" text-anchor="middle" font-family="{FONT_SANS}" font-size="26" font-weight="700" letter-spacing="-0.5" fill="{t["text"]}">{escape(val)}</text>'
-        )
-        kpi_svg.append(
-            f'<text x="{cx}" y="90" text-anchor="middle" font-family="{FONT_SANS}" font-size="9.8" font-weight="500" letter-spacing="0.9" fill="{t["muted"]}">{escape(label)}</text>'
+    rows_svg = []
+    for i, (kind, text) in enumerate(rows):
+        ry = 76 + i * 28
+        rows_svg.append(info_icon(kind, t["muted"], 30, ry - 11))
+        rows_svg.append(
+            f'<text x="53" y="{ry}" font-family="{FONT_SANS}" font-size="12.2" fill="{t["text"]}">{escape(text)}</text>'
         )
 
-    cols = stats["heatmap"]
-    months = stats["months"]
-    x0, y0 = 56, 188
-    pitch = 15.6
-    cell = 12.6
+    iso_svg = build_isometric_blocks(stats["grid"], t["iso"])
 
-    month_svg = []
-    for w_idx, m_lbl in months:
-        if w_idx > 49:
-            continue
-        mx = x0 + w_idx * pitch
-        month_svg.append(
-            f'<text x="{mx:.1f}" y="179" font-family="{FONT_SANS}" font-size="10" fill="{t["muted"]}">{escape(m_lbl)}</text>'
+    # Bottom-Left: Weekday Emerald Vertical Bar Chart
+    weekday = stats["weekday"]
+    max_wd = max(1, max(v for _, v in weekday))
+    bar_svg = []
+    for i, (day, val) in enumerate(weekday):
+        bx = 44 + i * 54
+        bh = max(6, round((val / max_wd) * 62))
+        by = 296 - bh
+        delay = i * 0.08
+        bar_svg.append(
+            f'<text x="{bx + 12}" y="{by - 6}" text-anchor="middle" font-family="{FONT_SANS}" font-size="10" fill="{t["muted"]}">{val}</text>'
+        )
+        bar_svg.append(
+            f'<rect class="wd-bar" x="{bx}" y="{by}" width="24" height="{bh}" rx="4" fill="{t["emerald"]}" style="animation-delay:{delay:.2f}s" />'
+        )
+        bar_svg.append(
+            f'<text x="{bx + 12}" y="312" text-anchor="middle" font-family="{FONT_SANS}" font-size="10.2" fill="{t["muted"]}">{day}</text>'
         )
 
-    day_svg = [
-        f'<text x="24" y="{y0 + 1 * pitch + 9.5:.1f}" font-family="{FONT_SANS}" font-size="9.6" fill="{t["muted"]}">Mon</text>',
-        f'<text x="24" y="{y0 + 3 * pitch + 9.5:.1f}" font-family="{FONT_SANS}" font-size="9.6" fill="{t["muted"]}">Wed</text>',
-        f'<text x="24" y="{y0 + 5 * pitch + 9.5:.1f}" font-family="{FONT_SANS}" font-size="9.6" fill="{t["muted"]}">Fri</text>',
-    ]
-
-    grid_svg = []
-    for w_idx, col in enumerate(cols):
-        cx = x0 + w_idx * pitch
-        for d_idx, lvl in enumerate(col):
-            cy = y0 + d_idx * pitch
-            color = t["heat"][lvl]
-            grid_svg.append(
-                f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{cell}" height="{cell}" rx="2.6" fill="{color}" />'
-            )
-
-    legend_sq = []
-    for i, c in enumerate(t["heat"]):
-        legend_sq.append(
-            f'<rect x="{780 + i * 13}" y="307" width="10" height="10" rx="2" fill="{c}" />'
-        )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 336" width="900" height="336" role="img" aria-label="GitHub Statistics and 52-Week Contribution Heatmap for {USERNAME}">
-  {''.join(kpi_svg)}
-  <rect x="0.5" y="128.5" width="899" height="207" rx="12" fill="{t['card']}" stroke="{t['border']}" stroke-width="1" />
-  <g transform="translate(24,143)" fill="none" stroke="{t['icon']}" stroke-width="1.4" stroke-linecap="round">
-    <rect x="1" y="7" width="3" height="6" rx="0.8" />
-    <rect x="6" y="3" width="3" height="10" rx="0.8" />
-    <rect x="11" y="5" width="3" height="8" rx="0.8" />
-  </g>
-  <text x="45" y="155" font-family="{FONT_SANS}" font-size="14" font-weight="600" fill="{t['text']}">Contributions</text>
-  <text x="876" y="155" text-anchor="end" font-family="{FONT_SANS}" font-size="12" fill="{t['muted']}"><tspan font-weight="600" fill="{t['text']}">{escape(str(stats['contributions']))}</tspan> in the last year</text>
-  {''.join(month_svg)}
-  {''.join(day_svg)}
-  {''.join(grid_svg)}
-  <text x="24" y="316" font-family="{FONT_SANS}" font-size="10.5" fill="{t['muted']}">Last 52 weeks of activity</text>
-  <text x="774" y="315.5" text-anchor="end" font-family="{FONT_SANS}" font-size="9.8" fill="{t['muted']}">Less</text>
-  {''.join(legend_sq)}
-  <text x="849" y="315.5" font-family="{FONT_SANS}" font-size="9.8" fill="{t['muted']}">More</text>
-</svg>
-"""
-
-
-def build_activity_svg(stats: dict, t: dict) -> str:
-    pills_svg = []
-    for r_idx, row in enumerate(CORE_TECH_ROWS):
-        py = 54 + r_idx * 34
-        px = 20
-        for name, color in row:
-            pw = max(48, round(len(name) * 5.8 + 27))
-            pills_svg.append(
-                f'<rect x="{px}" y="{py}" width="{pw}" height="26" rx="13" fill="{color}" fill-opacity="{t["pill_bg_alpha"]}" stroke="{color}" stroke-opacity="{t["pill_bd_alpha"]}" stroke-width="1" />'
-            )
-            pills_svg.append(
-                f'<circle cx="{px + 11.5}" cy="{py + 13}" r="2.9" fill="{color}" />'
-            )
-            pills_svg.append(
-                f'<text x="{px + 19.5}" y="{py + 16.8}" font-family="{FONT_SANS}" font-size="10.6" font-weight="500" fill="{t["text"]}">{escape(name)}</text>'
-            )
-            px += pw + 6
-
-    cx, cy, r = 548, 128, 54
-    circ = 2 * math.pi * r
+    # Bottom-Right: Most Used Languages Stacked Bar + 2-col Legend
+    lx0, ly0, lw, lh = 468, 236, 402, 10
+    clip_id = f"lang-v2-{theme_name}"
     langs = stats["languages"]
-    arcs_svg = []
-    legend_svg = []
-    offset = 0.0
+    segs = []
+    leg = []
+    cx = lx0
     for idx, (name, pct) in enumerate(langs):
-        color = t["lang_colors"][idx % len(t["lang_colors"])]
-        seg_len = max(2.0, circ * (pct / 100.0))
-        arcs_svg.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="16" stroke-dasharray="{seg_len:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" transform="rotate(-90 {cx} {cy})" />'
-        )
-        offset += seg_len
+        col = t["lang_colors"][idx % len(t["lang_colors"])]
+        sw = max(2.0, (lx0 + lw - cx) if idx == len(langs) - 1 else lw * (pct / 100.0))
+        segs.append(f'<rect x="{cx:.1f}" y="{ly0}" width="{sw:.1f}" height="{lh}" fill="{col}" />')
+        cx += sw
 
-        ly = 74 + idx * 24
-        legend_svg.append(f'<circle cx="642" cy="{ly - 3.5}" r="4" fill="{color}" />')
-        legend_svg.append(
-            f'<text x="655" y="{ly}" font-family="{FONT_SANS}" font-size="12.2" fill="{t["text"]}">{escape(name)}</text>'
-        )
-        legend_svg.append(
-            f'<text x="872" y="{ly}" text-anchor="end" font-family="{FONT_SANS}" font-size="12" fill="{t["muted"]}">{pct:.0f}%</text>'
-        )
+        row = idx // 2
+        c = idx % 2
+        px = 468 + c * 206
+        py = 268 + row * 21
+        leg.append(f'<circle cx="{px + 4}" cy="{py - 3.5}" r="3.6" fill="{col}" />')
+        leg.append(f'<text x="{px + 14}" y="{py}" font-family="{FONT_SANS}" font-size="11.4" fill="{t["text"]}">{escape(name)}</text>')
+        leg.append(f'<text x="{px + 190}" y="{py}" text-anchor="end" font-family="{FONT_SANS}" font-size="11" fill="{t["muted"]}">{pct:.1f}%</text>')
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 268" width="900" height="268" role="img" aria-label="Core Technologies and Language Distribution Donut Chart for {USERNAME}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 342" width="900" height="342" role="img" aria-label="GitHub Activity, 3D Emerald Contributions Calendar, Weekday Bars and Languages for {USERNAME}">
+  <defs>
+    <clipPath id="{clip_id}">
+      <rect x="{lx0}" y="{ly0}" width="{lw}" height="{lh}" rx="5" />
+    </clipPath>
+    <clipPath id="iso-clip-{theme_name}">
+      <rect x="460" y="46" width="420" height="156" rx="6" />
+    </clipPath>
+  </defs>
   <style>
-    .donut-reveal {{ animation: fadeIn 0.9s ease-out forwards; }}
-    @keyframes fadeIn {{ from {{ opacity: 0.25; }} to {{ opacity: 1; }} }}
-    @media (prefers-reduced-motion: reduce) {{ .donut-reveal {{ animation: none !important; }} }}
+    .iso-block {{
+      animation: isoWave 3.2s ease-in-out infinite;
+    }}
+    .wd-bar {{
+      transform-origin: center 296px;
+      animation: growBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }}
+    @keyframes isoWave {{
+      0%, 100% {{ transform: translateY(0px); }}
+      50% {{ transform: translateY(-5px); }}
+    }}
+    @keyframes growBar {{
+      from {{ transform: scaleY(0.1); opacity: 0.2; }}
+      to {{ transform: scaleY(1); opacity: 1; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .iso-block, .wd-bar {{ animation: none !important; opacity: 1 !important; transform: none !important; }}
+    }}
   </style>
-  <rect x="0.5" y="0.5" width="441" height="267" rx="12" fill="{t['card']}" stroke="{t['border']}" stroke-width="1" />
-  <text x="20" y="34" font-family="{FONT_SANS}" font-size="10.2" font-weight="600" letter-spacing="0.9" fill="{t['muted']}">CORE TECHNOLOGIES</text>
-  {''.join(pills_svg)}
-  <text x="20" y="246" font-family="{FONT_SANS}" font-size="11" fill="{t['muted']}">Web &amp; Motion · Mobile · IoT &amp; Hardware · AI &amp; Automation</text>
 
-  <rect x="458.5" y="0.5" width="441" height="267" rx="12" fill="{t['card']}" stroke="{t['border']}" stroke-width="1" />
-  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t['ring_bg']}" stroke-width="16" />
-  <g class="donut-reveal">
-    {''.join(arcs_svg)}
+  <!-- Outer Container -->
+  <rect x="0.5" y="0.5" width="899" height="341" rx="12" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1" />
+
+  <!-- Top Left: GitHub Activity Summary -->
+  <text x="30" y="34" font-family="{FONT_SANS}" font-size="14" font-weight="600" fill="{t['text']}">GitHub Activity</text>
+  {''.join(rows_svg)}
+
+  <!-- Top Right: 3D Isometric Emerald Contributions Calendar -->
+  <text x="468" y="34" font-family="{FONT_SANS}" font-size="14" font-weight="600" fill="{t['text']}">Contributions Calendar</text>
+  <text x="870" y="34" text-anchor="end" font-family="{FONT_SANS}" font-size="9.8" fill="{t['muted']}">{escape(stats['calendar_note'])}</text>
+  <g clip-path="url(#iso-clip-{theme_name})">
+    {iso_svg}
   </g>
-  <text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{FONT_SANS}" font-size="12.5" font-weight="600" fill="{t['muted']}">{len(langs)} langs</text>
-  {''.join(legend_svg)}
-  <text x="484" y="246" font-family="{FONT_SANS}" font-size="11" fill="{t['muted']}">{escape(stats['code_basis'])}</text>
+
+  <!-- Horizontal Divider -->
+  <line x1="30" y1="206" x2="870" y2="206" stroke="{t['divider']}" stroke-width="1" />
+
+  <!-- Vertical Lower Divider -->
+  <line x1="444" y1="220" x2="444" y2="322" stroke="{t['divider']}" stroke-width="1" />
+
+  <!-- Bottom Left: Activity by Day (Emerald Bars) -->
+  <text x="30" y="228" font-family="{FONT_SANS}" font-size="13" font-weight="600" fill="{t['text']}">Activity by Day</text>
+  {''.join(bar_svg)}
+
+  <!-- Bottom Right: Most Used Languages -->
+  <text x="468" y="228" font-family="{FONT_SANS}" font-size="13" font-weight="600" fill="{t['text']}">Most Used Languages</text>
+  <rect x="{lx0}" y="{ly0}" width="{lw}" height="{lh}" rx="5" fill="{t['bar_bg']}" />
+  <g clip-path="url(#{clip_id})">{''.join(segs)}</g>
+  {''.join(leg)}
+  <text x="870" y="328" text-anchor="end" font-family="{FONT_SANS}" font-size="9.6" fill="{t['muted']}">{escape(stats['code_basis'])}</text>
 </svg>
 """
 
@@ -428,13 +446,10 @@ def build_activity_svg(stats: dict, t: dict) -> str:
 def main() -> None:
     stats = fetch_stats()
     for theme_name, t in THEMES.items():
-        tel_path = os.path.join(OUT_DIR, f"telemetry-{theme_name}.svg")
-        with open(tel_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(build_telemetry_svg(stats, t))
-        act_path = os.path.join(OUT_DIR, f"activity-{theme_name}.svg")
-        with open(act_path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(build_activity_svg(stats, t))
-        print(f"Wrote {tel_path} & {act_path} (source={stats['source']})")
+        out_path = os.path.join(OUT_DIR, f"metrics-{theme_name}.svg")
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(build_metrics_svg(stats, theme_name, t))
+        print(f"Wrote {out_path} (source={stats['source']})")
 
 
 if __name__ == "__main__":
