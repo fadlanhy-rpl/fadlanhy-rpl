@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 124" width="440" height="124" role="img" aria-label="AI Schedule App — Mobile · AI">
+  <rect x="0.5" y="0.5" width="439" height="123" rx="12" fill="#0e1220" stroke="#232944" stroke-width="1" />
+  <text x="22" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16.5" font-weight="700" letter-spacing="-0.2" fill="#eef1f8">AI Schedule App</text>
+  <rect x="336" y="18" width="82" height="21" rx="10.5" fill="#161c32" stroke="#2f355b" stroke-width="1" />
+  <text x="377.0" y="31.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#c4b5fd">Mobile · AI</text>
+  <text x="22" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" fill="#a6b0c6">Smart Flutter schedule powered by Gemini AI</text>
+  <line x1="22" y1="78" x2="418" y2="78" stroke="#1a2038" stroke-width="1" />
+  <text x="22" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.2" fill="#75809c">Flutter · Firebase · Gemini</text>
+  <text x="418" y="100" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.2" font-weight="600" fill="#8b84ff">Repo ↗</text>
+</svg>

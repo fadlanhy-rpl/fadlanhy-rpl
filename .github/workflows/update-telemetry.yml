@@ -1,0 +1,54 @@
+name: Update Profile Analytics & Contribution Snake
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate Obsidian telemetry & activity SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/generate_telemetry.py
+
+      - name: Commit updated analytics SVGs
+        run: |
+          if git diff --quiet assets/telemetry-dark.svg assets/telemetry-light.svg assets/activity-dark.svg assets/activity-light.svg; then
+            echo "No telemetry changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/telemetry-dark.svg assets/telemetry-light.svg assets/activity-dark.svg assets/activity-light.svg
+          git commit -m "chore: update obsidian telemetry & activity SVGs [skip ci]"
+          git push
+
+      - name: Generate animated contribution snake (Obsidian Horizon)
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: fadlanhy-rpl
+          outputs: |
+            dist/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=#8b84ff
+            dist/github-contribution-grid-snake.svg?palette=github-light&color_snake=#635bff
+
+      - name: Push snake SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

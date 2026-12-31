@@ -1,22 +1,117 @@
-<h1 align="center">Hi 👋, I'm Fadlan Hidayat</h1>
-<h3 align="center">A passionate fullstack developer from Indonesia</h3>
+<div align="center">
+  <a href="https://fadlanhidayatportfolio.vercel.app/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
+      <img alt="Fadlan Hidayat — Fullstack Developer" src="./assets/hero-dark.svg" width="100%" />
+    </picture>
+  </a>
+</div>
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=fadlanhy-rpl&label=Profile%20views&color=0e75b6&style=flat" alt="fadlanhy-rpl" /> </p>
-
-<p align="left"> <a href="https://github.com/ryo-ma/github-profile-trophy"><img src="https://github-profile-trophy.vercel.app/?username=fadlanhy-rpl" alt="fadlanhy-rpl" /></a> </p>
-
-- 📫 How to reach me **mfh.fadlanhidayat@gmail.com**
-
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://instagram.com/fln.ia" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="fln.ia" height="30" width="40" /></a>
+<p align="center">
+  <a href="https://fadlanhidayatportfolio.vercel.app/">
+    <img src="https://img.shields.io/badge/Portfolio-635bff?style=flat-square&amp;logo=vercel&amp;logoColor=ffffff" alt="Portfolio" />
+  </a>
+  <a href="https://linkedin.com/in/fadlan-hidayat-43b55134b/">
+    <img src="https://img.shields.io/badge/LinkedIn-121728?style=flat-square&amp;logo=linkedin&amp;logoColor=c4b5fd" alt="LinkedIn" />
+  </a>
+  <a href="https://instagram.com/fln.ia">
+    <img src="https://img.shields.io/badge/Instagram-121728?style=flat-square&amp;logo=instagram&amp;logoColor=c4b5fd" alt="Instagram" />
+  </a>
+  <a href="mailto:mfh.fadlanhidayat@gmail.com">
+    <img src="https://img.shields.io/badge/Email-121728?style=flat-square&amp;logo=gmail&amp;logoColor=c4b5fd" alt="Email" />
+  </a>
+  <a href="https://fadlanhidayatportfolio.vercel.app/pdf/CV_Fadlan_Hidayat.pdf">
+    <img src="https://img.shields.io/badge/Resume-121728?style=flat-square&amp;logo=readthedocs&amp;logoColor=c4b5fd" alt="Resume" />
+  </a>
 </p>
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://www.arduino.cc/" target="_blank" rel="noreferrer"> <img src="https://cdn.worldvectorlogo.com/logos/arduino-1.svg" alt="arduino" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.figma.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" alt="figma" width="40" height="40"/> </a> <a href="https://firebase.google.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/firebase/firebase-icon.svg" alt="firebase" width="40" height="40"/> </a> <a href="https://flutter.dev" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/flutterio/flutterio-icon.svg" alt="flutter" width="40" height="40"/> </a> <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/git-scm/git-scm-icon.svg" alt="git" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://kotlinlang.org" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/kotlinlang/kotlinlang-icon.svg" alt="kotlin" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://nodejs.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original-wordmark.svg" alt="nodejs" width="40" height="40"/> </a> <a href="https://www.python.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/python/python-original.svg" alt="python" width="40" height="40"/> </a> </p>
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/telemetry-light.svg" />
+    <img alt="GitHub Statistics &amp; 52-Week Contributions" src="./assets/telemetry-dark.svg" width="100%" />
+  </picture>
+</div>
 
-<p><img align="left" src="https://github-readme-stats.vercel.app/api/top-langs?username=fadlanhy-rpl&show_icons=true&locale=en&layout=compact" alt="fadlanhy-rpl" /></p>
+### Tech Stack &amp; Languages
 
-<p>&nbsp;<img align="center" src="https://github-readme-stats.vercel.app/api?username=fadlanhy-rpl&show_icons=true&locale=en" alt="fadlanhy-rpl" /></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nextjs,react,astro,ts,tailwind,threejs,vite,laravel,php,py,nodejs,postgres,supabase,mysql,flutter,dart,firebase,arduino,ubuntu,docker,git,nginx,vercel,figma&amp;perline=12&amp;theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://skillicons.dev/icons?i=nextjs,react,astro,ts,tailwind,threejs,vite,laravel,php,py,nodejs,postgres,supabase,mysql,flutter,dart,firebase,arduino,ubuntu,docker,git,nginx,vercel,figma&amp;perline=12&amp;theme=light" />
+    <img alt="Tech Stack Logos" src="https://skillicons.dev/icons?i=nextjs,react,astro,ts,tailwind,threejs,vite,laravel,php,py,nodejs,postgres,supabase,mysql,flutter,dart,firebase,arduino,ubuntu,docker,git,nginx,vercel,figma&amp;perline=12&amp;theme=dark" />
+  </picture>
+</p>
 
-<p><img align="center" src="https://github-readme-streak-stats.herokuapp.com/?user=fadlanhy-rpl&" alt="fadlanhy-rpl" /></p>
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg" />
+    <img alt="Core Technologies &amp; Language Distribution" src="./assets/activity-dark.svg" width="100%" />
+  </picture>
+</div>
+
+### Notable Projects
+
+<table width="100%" align="center" cellpadding="6" cellspacing="0">
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://www.monefin.web.id">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/card-monefin-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="./assets/card-monefin-light.svg" />
+          <img alt="MoneFin — Fintech &amp; AI" src="./assets/card-monefin-dark.svg" width="100%" />
+        </picture>
+      </a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://nusantara-export-template-2.vercel.app">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/card-nusantara-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="./assets/card-nusantara-light.svg" />
+          <img alt="NusantaraExport — 3D WebGL" src="./assets/card-nusantara-dark.svg" width="100%" />
+        </picture>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://fadlanhidayatportfolio.vercel.app/projects/ramah-teknologi">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/card-ramahteknologi-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="./assets/card-ramahteknologi-light.svg" />
+          <img alt="RamahTeknologi — HR-Tech" src="./assets/card-ramahteknologi-dark.svg" width="100%" />
+        </picture>
+      </a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://github.com/fadlanhy-rpl/flutter_schedule_app">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/card-schedule-dark.svg" />
+          <source media="(prefers-color-scheme: light)" srcset="./assets/card-schedule-light.svg" />
+          <img alt="AI Schedule App — Mobile &amp; AI" src="./assets/card-schedule-dark.svg" width="100%" />
+        </picture>
+      </a>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>More Projects, Live Demos &amp; Milestones</summary>
+<br />
+
+| Project | Stack | Links |
+| :--- | :--- | :--- |
+| **MoneFin Web &amp; API** | Next.js 16 · Laravel · Docker | [Live](https://www.monefin.web.id) · [Web](https://github.com/fadlanhy-rpl/monefin-web) · [API](https://github.com/fadlanhy-rpl/monefin-api) |
+| **NusantaraExport v2 &amp; v1** | Next.js · Three.js · Supabase | [Demo v2](https://nusantara-export-template-2.vercel.app) · [Demo v1](https://nusantara-export-template-1.vercel.app) |
+| **StockChain** | Laravel · Inertia · React 19 · TS | [Repo](https://github.com/fadlanhy-rpl/stock-chain) |
+| **Bwokur Platform** | Laravel · MySQL · MVC | [Verify INVOFEST '24](https://fadlanhidayatportfolio.vercel.app/verify/invofest-2024) · [Repo](https://github.com/fadlanhy-rpl/bwokur) |
+| **Koperasi Sekolah** | Laravel · Blade · MySQL | [Repo](https://github.com/fadlanhy-rpl/koperasi_sekolah) |
+
+- **Fullstack Developer Intern** · PT Pratama Solusi Teknologi *(Mar 2026 – Present)*
+- **3rd Place National Web Design** · INVOFEST 2024 *(Oct 2024)*
+- **Technical Lead &amp; Coding Instructor** · IT Fest &amp; Bootcamp *(50+ students)*
+- **Belajar Dasar AI** · Dicoding Indonesia *(Nov 2025 · `812-AI-DASAR-2025`)*
+
+</details>
